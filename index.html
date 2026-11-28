@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Mancing Nusantara - Petualangan Memancing</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="game-container">
+    <!-- Main Game Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Top UI Header -->
+    <header id="top-bar">
+      <div class="user-stats">
+        <div class="stat-pill coin-pill">
+          <span class="icon">🪙</span>
+          <span id="coin-display">150</span>
+        </div>
+        <div class="stat-pill bait-pill">
+          <span class="icon">🪱</span>
+          <span id="bait-name">Cacing</span>
+          <span id="bait-count" class="badge">x20</span>
+        </div>
+        <button id="btn-dig-bait" class="btn-emergency-dig hidden" title="Gali Cacing Gratis">
+          🪱 Gali Cacing!
+        </button>
+        <div class="stat-pill rod-pill">
+          <span class="icon">🎣</span>
+          <span id="rod-name">Joran Bambu</span>
+        </div>
+        <!-- Level & XP Status -->
+        <div class="stat-pill level-pill" id="level-pill" title="Level Pemancing">
+          <span class="icon">🎖️</span>
+          <span id="level-num">Lv. 1</span>
+          <span id="level-title" class="level-sub-title">Pemula Kali</span>
+          <div class="xp-bar-container">
+            <div class="xp-bar-fill" id="xp-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-buttons">
+        <!-- Location Picker -->
+        <div class="location-badge" id="current-location-badge" title="Ganti Lokasi Memancing">
+          <span class="loc-icon">🏞️</span>
+          <span id="location-name">Danau Asri</span>
+        </div>
+
+        <!-- Time & Weather Badge -->
+        <div class="time-badge" id="time-weather-badge" title="Klik untuk Ganti Waktu">
+          ☀️ Siang
+        </div>
+
+        <button id="btn-sound" class="btn-icon" title="Musik & Suara">🔊</button>
+        <button id="btn-quests" class="btn-nav btn-accent" title="Sayembara / Misi Harian">📜 Misi</button>
+        <button id="btn-aquarium" class="btn-nav" title="Kolam Penangkaran Ikan">🐠 Kolam</button>
+        <button id="btn-dex" class="btn-nav" title="Ensiklopedia Ikan">📖 Koleksi</button>
+        <button id="btn-shop" class="btn-nav" title="Toko Alat Pancing">🏪 Toko</button>
+        <button id="btn-achieve" class="btn-icon" title="Piala & Prestasi">🏆</button>
+        <button id="btn-help" class="btn-icon" title="Bantuan / Cara Main">❓</button>
+      </div>
+    </header>
+
+    <!-- In-Game Message Banner (Notifications / Alerts) -->
+    <div id="game-banner" class="banner hidden">
+      <span id="banner-text">STRIKE! TEKAN CEPAT!</span>
+    </div>
+
+    <!-- Power Bar Overlay for Casting -->
+    <div id="power-bar-container" class="hidden">
+      <div class="power-meter">
+        <div class="power-fill" id="power-fill"></div>
+        <div class="sweet-spot" title="Zona Lemparan Sempurna (Perfect Cast)"></div>
+        <div class="power-indicator" id="power-indicator"></div>
+      </div>
+      <div class="power-label">TEKAN UNTUK LEMPAR KAIL!</div>
+    </div>
+
+    <!-- Reeling Battle UI Overlay -->
+    <div id="reeling-overlay" class="hidden">
+      <div class="battle-card">
+        <div class="battle-header">
+          <div class="fish-status">
+            <span class="fish-icon-indicator" id="battle-fish-icon">🐟</span>
+            <span id="battle-fish-hint">Ikan Misterius Sedang Melawan!</span>
+          </div>
+          <div class="distance-status">
+            Jarak: <strong id="battle-distance">25m</strong>
+          </div>
+        </div>
+
+        <!-- Jump QTE Warning -->
+        <div id="jump-qte-prompt" class="jump-prompt hidden animate-bounce">
+          ⚡ IKAN MELOMPAT! [SPASI / KLIK] UNTUK SENTAK! ⚡
+        </div>
+
+        <!-- Tension Bar -->
+        <div class="tension-wrapper">
+          <div class="tension-label-row">
+            <span>Tegangan Senar:</span>
+            <span id="tension-warning">AMAN</span>
+          </div>
+          <div class="tension-track">
+            <div class="zone zone-low">Kendur</div>
+            <div class="zone zone-ideal">TARIK!</div>
+            <div class="zone zone-high">BAHAYA!</div>
+            <div class="tension-needle" id="tension-needle"></div>
+          </div>
+        </div>
+
+        <!-- Fish Stamina Bar -->
+        <div class="stamina-wrapper">
+          <div class="stamina-label">Stamina Ikan:</div>
+          <div class="stamina-track">
+            <div class="stamina-fill" id="fish-stamina-fill"></div>
+          </div>
+        </div>
+
+        <div class="battle-guide">
+          Tahan <strong>[Klik / Spasi]</strong> untuk Tarik &bull; Lepas jika Senar <strong>Hampir Putus</strong>!
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Action Controls -->
+    <footer id="bottom-controls">
+      <div class="cast-btn-wrapper">
+        <button id="btn-action" class="btn-big-action">
+          <span class="btn-icon-large">🎣</span>
+          <span id="btn-action-text">LEMPAR KAIL</span>
+        </button>
+      </div>
+      <div class="instructions-hint" id="instructions-hint">
+        Klik tombol atau tekan <b>[SPASI]</b> untuk memancing
+      </div>
+    </footer>
+
+    <!-- MODAL: Catch Result -->
+    <div id="modal-catch" class="modal-backdrop hidden">
+      <div class="modal-card catch-card animate-pop">
+        <div class="catch-header">
+          <div class="catch-stars" id="catch-stars">⭐⭐⭐</div>
+          <h2 id="catch-fish-name">Ikan Gurame Emas</h2>
+          <span class="rarity-badge" id="catch-rarity">LANGKA</span>
+        </div>
+        <div class="catch-canvas-wrapper">
+          <canvas id="catchFishCanvas" width="280" height="150"></canvas>
+          <div id="catch-new-badge" class="new-stamp hidden">BARU!</div>
+        </div>
+        <div class="catch-details">
+          <div class="detail-box">
+            <span class="detail-label">Berat</span>
+            <span class="detail-val" id="catch-weight">2.4 kg</span>
+          </div>
+          <div class="detail-box">
+            <span class="detail-label">Panjang</span>
+            <span class="detail-val" id="catch-length">38 cm</span>
+          </div>
+          <div class="detail-box">
+            <span class="detail-label">Nilai Jual</span>
+            <span class="detail-val highlight" id="catch-coins">+75 🪙</span>
+          </div>
+          <div class="detail-box">
+            <span class="detail-label">Pengalaman</span>
+            <span class="detail-val highlight-xp" id="catch-xp">+50 XP</span>
+          </div>
+        </div>
+        <p class="catch-desc" id="catch-desc">Ikan air tawar legendaris yang manis dan agresif saat memakan umpan.</p>
+        <div class="modal-actions">
+          <button id="btn-catch-ok" class="btn-primary">Masuk Wadah & Jual (+🪙)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: Level Up Celebration -->
+    <div id="modal-levelup" class="modal-backdrop hidden">
+      <div class="modal-card levelup-card animate-pop">
+        <div class="levelup-header">
+          <div class="levelup-trophy">🎖️</div>
+          <h2>LEVEL UP!</h2>
+          <h3 id="lvlup-num">Level 2</h3>
+          <p id="lvlup-title" class="lvlup-title">Penjelajah Danau</p>
+        </div>
+        <div class="levelup-bonus-box">
+          <span>Hadiah Naik Level:</span>
+          <strong id="lvlup-bonus" class="highlight">+80 Koin Bonus!</strong>
+        </div>
+        <button id="btn-lvlup-ok" class="btn-primary">Lanjutkan Petualangan!</button>
+      </div>
+    </div>
+
+    <!-- MODAL: Shop -->
+    <div id="modal-shop" class="modal-backdrop hidden">
+      <div class="modal-card shop-card">
+        <div class="modal-title-row">
+          <h2>🏪 Toko Mancing Nusantara</h2>
+          <button class="btn-close" id="btn-close-shop">&times;</button>
+        </div>
+
+        <div class="tab-buttons">
+          <button class="tab-btn active" data-tab="rods">🎣 Joran</button>
+          <button class="tab-btn" data-tab="baits">🪱 Umpan</button>
+          <button class="tab-btn" data-tab="spots">🗺️ Lokasi</button>
+        </div>
+
+        <div class="tab-content" id="shop-tab-content">
+          <!-- Dynamic items rendered by game.js -->
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: Fishdex (Buku Koleksi Ikan) -->
+    <div id="modal-dex" class="modal-backdrop hidden">
+      <div class="modal-card dex-card">
+        <div class="modal-title-row">
+          <h2>📖 Buku Koleksi Ikan Nusantara</h2>
+          <button class="btn-close" id="btn-close-dex">&times;</button>
+        </div>
+        <div class="dex-summary">
+          <span>Koleksi Ditemukan: <strong id="dex-count">0 / 25</strong></span>
+          <div class="dex-progress-track">
+            <div class="dex-progress-bar" id="dex-progress"></div>
+          </div>
+        </div>
+        <div class="dex-grid" id="dex-grid">
+          <!-- Dynamic fish cards rendered by game.js -->
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: Quests / Sayembara Harian -->
+    <div id="modal-quests" class="modal-backdrop hidden">
+      <div class="modal-card quests-card">
+        <div class="modal-title-row">
+          <h2>📜 Sayembara & Misi Harian</h2>
+          <button class="btn-close" id="btn-close-quests">&times;</button>
+        </div>
+        <p class="quests-intro">Selesaikan misi memancing untuk mendapatkan hadiah koin melimpah dan reputasi XP!</p>
+        <div class="quests-list" id="quests-list">
+          <!-- Dynamic quests rendered by game.js -->
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: Aquarium / Kolam Penangkaran -->
+    <div id="modal-aquarium" class="modal-backdrop hidden">
+      <div class="modal-card aquarium-card">
+        <div class="modal-title-row">
+          <h2>🐠 Kolam Penangkaran Ikan</h2>
+          <button class="btn-close" id="btn-close-aquarium">&times;</button>
+        </div>
+        <p class="aquarium-intro">Lihat ikan-ikan hasil tangkapanmu berenang santai di kolam. Beri makan untuk mengumpulkan koin pasif!</p>
+        <div class="aquarium-canvas-wrap">
+          <canvas id="aquariumCanvas" width="600" height="320"></canvas>
+        </div>
+        <div class="aquarium-controls">
+          <div class="aquarium-stat">
+            Koin Terkumpul: <strong id="aquarium-coins-text" class="highlight">0 🪙</strong>
+          </div>
+          <div class="aquarium-btns">
+            <button id="btn-feed-aquarium" class="btn-secondary">🦐 Beri Pakan (+🪙)</button>
+            <button id="btn-collect-aquarium" class="btn-primary">Ambil Koin</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: Achievements / Prestasi -->
+    <div id="modal-achieve" class="modal-backdrop hidden">
+      <div class="modal-card achieve-card">
+        <div class="modal-title-row">
+          <h2>🏆 Prestasi & Piala Memancing</h2>
+          <button class="btn-close" id="btn-close-achieve">&times;</button>
+        </div>
+        <div class="achieve-grid" id="achieve-grid">
+          <!-- Dynamic achievements rendered by game.js -->
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: Help / Tutorial -->
+    <div id="modal-help" class="modal-backdrop hidden">
+      <div class="modal-card help-card">
+        <div class="modal-title-row">
+          <h2>❓ Panduan Cara Memancing Nusantara</h2>
+          <button class="btn-close" id="btn-close-help">&times;</button>
+        </div>
+        <div class="help-content">
+          <div class="help-step">
+            <div class="step-num">1</div>
+            <div class="step-desc">
+              <h4>Lempar Umpan (Casting)</h4>
+              <p>Klik tombol <b>LEMPAR KAIL</b> atau tahan <b>[SPASI]</b>. Lepaskan saat meteran berada tepat di zona hijau untuk menghasilkan <b>🎯 Lemparan Sempurna (+25% Jarak & Peluang Ikan Langka)</b>!</p>
+            </div>
+          </div>
+          <div class="help-step">
+            <div class="step-num">2</div>
+            <div class="step-desc">
+              <h4>Tunggu Sambaran & STRIKE!</h4>
+              <p>Perhatikan pelampung di air. Saat pelampung berkedut dan tanda <b>⚡ STRIKE!</b> muncul, segera tekan tombol sebelum ikan meloloskan diri!</p>
+            </div>
+          </div>
+          <div class="help-step">
+            <div class="step-num">3</div>
+            <div class="step-desc">
+              <h4>Pertarungan Tarik Ikan & Sentakan Akrobatik</h4>
+              <p>Tahan klik/spasi untuk menarik ikan mendekat. Jaga jarum di zona hijau agar senar tidak putus. <b>Waspada:</b> Jika ikan melompat ke udara, tekan cepat tombol untuk melancarkan <b>Sentakan Sempurna</b>!</p>
+            </div>
+          </div>
+          <div class="help-step">
+            <div class="step-num">4</div>
+            <div class="step-desc">
+              <h4>Upgrade, Jelajahi 5 Lokasi & Kolam Ikan</h4>
+              <p>Beli joran legendaris seperti <b>Joran Kris Samudra</b>, racik umpan eksotis, taklukkan 25 spesies ikan, dan rawat ikanmu di <b>🐠 Kolam Penangkaran</b>!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/audio.js"></script>
+  <script src="js/fishData.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/shop.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
